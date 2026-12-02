@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.doctorxch.PinguinInstaller</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>PinguinInstaller</name>
+  <summary>Drag-and-drop installer for Linux archives, AppImages, .deb and .exe packages</summary>
+  <summary xml:lang="de">Drag-&amp;-Drop-Installer für Linux-Archive, AppImages, .deb- und .exe-Pakete</summary>
+
+  <description>
+    <p>
+      PinguinInstaller brings a guided, beginner-friendly installation wizard to Linux for
+      standalone .tar.gz, .tar.xz, .tar.bz2, .tar.zst, .zip, .AppImage, portable .deb, and
+      Windows .exe (via isolated Wine prefixes) packages — offering smart Linux defaults without requiring root privileges.
+    </p>
+    <ul>
+      <li>Drop any archive, AppImage, .deb, or Windows .exe package to automatically detect app name, version, executable, and icons</li>
+      <li>Runs an automatic ldd library compatibility check for .deb packages and isolates .exe apps in per-app Wine prefixes</li>
+      <li>Install into ~/Applications with atomic updates, downgrades, and rollback safety</li>
+      <li>Automatically exports crisp hicolor icons and proper StartupWMClass desktop entries</li>
+      <li>Edit installed apps anytime: move folders, change icons, pin/unpin GNOME Dock shortcuts, or cleanly uninstall</li>
+      <li>Optional one-click installation of Wine, FUSE2, and archive tools when needed</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.doctorxch.PinguinInstaller.desktop</launchable>
+
+  <url type="homepage">https://github.com/DoctorxCH/PinguinInstaller</url>
+  <url type="bugtracker">https://github.com/DoctorxCH/PinguinInstaller/issues</url>
+  <url type="contact">https://github.com/DoctorxCH/PinguinInstaller/issues/new</url>
+
+  <developer id="io.github.doctorxch">
+    <name>Martin Kurka (DoctorxCH)</name>
+  </developer>
+
+  <categories>
+    <category>System</category>
+    <category>Utility</category>
+  </categories>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="0.1.0" date="2026-12-03">
+      <description>
+        <p>Initial release with archive, AppImage, .deb, and Windows .exe (Wine) wizard, update/downgrade/edit management, GNOME Dock integration, and on-demand system component installer.</p>
+      </description>
+    </release>
+  </releases>
+</component>

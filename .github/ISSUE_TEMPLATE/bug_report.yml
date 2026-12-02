@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a problem or compatibility issue in PinguinInstaller
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue! You can also use the built-in **Report Bug** dialog inside PinguinInstaller to prefill this form with your system info.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Bug / Crash
+        - Package Compatibility (.tar / .AppImage / .deb / .exe)
+        - UI / Translation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe what package you tried to install and what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: sysinfo
+    attributes:
+      label: System Information
+      description: Linux distribution, desktop environment, PinguinInstaller & Wine version.
+      render: text

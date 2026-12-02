@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pinguin-installer"
+version = "0.1.0"
+description = "Universal Linux Drag & Drop installer wizard for archives, AppImages, .deb and .exe packages (GTK4 + Libadwaita)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Martin Kurka (DoctorxCH)" }
+]
+keywords = ["linux", "installer", "appimage", "tar", "gtk4", "libadwaita", "fedora"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: X11 Applications :: GTK",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Installation/Setup",
+]
+dependencies = [
+  "PyGObject>=3.46",
+  "Pillow>=10.0",
+]
+
+[project.scripts]
+pinguin-installer = "pinguin_installer.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/DoctorxCH/PinguinInstaller"
+Issues = "https://github.com/DoctorxCH/PinguinInstaller/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pinguin_installer = ["locales/*.json"]
