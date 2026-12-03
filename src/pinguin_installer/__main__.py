@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import APP_NAME, __version__
+from . import APP_ID, APP_NAME, __version__
 from .detector import analyze_package
 from .i18n import set_language
 
@@ -93,13 +93,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 0
 
+    from gi.repository import GLib
     from .ui.app import PinguinInstallerApp
+
+    GLib.set_prgname(APP_ID)
+    GLib.set_application_name(APP_NAME)
 
     initial_file = Path(args.package).expanduser().resolve() if args.package else None
     app = PinguinInstallerApp(initial_file=initial_file)
-    # Pass only program name to Gtk.Application if we handle initial_file ourselves,
-    # or pass file URI when launching. Keeping argv=[sys.argv[0]] avoids argparse conflicts.
-    return app.run([sys.argv[0]])
+    # Pass APP_ID as argv[0] so Wayland/GTK4 sets prgname & app_id cleanly.
+    return app.run([APP_ID])
 
 
 if __name__ == "__main__":

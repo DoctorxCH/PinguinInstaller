@@ -556,6 +556,7 @@ def _write_wine_launcher(
         'export WINEPREFIX="$APP_ROOT/wineprefix"\n'
         f'export WINEARCH="{arch}"\n'
         'export WINEDEBUG="-all"\n'
+        'export WINEDLLOVERRIDES="winemenubuilder.exe=d${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"\n'
         f'EXE_PATH="$APP_ROOT/{escaped_rel}"\n'
         'cd "$(dirname -- "$EXE_PATH")" || exit 1\n'
         'exec wine "$EXE_PATH" "$@"\n',
@@ -621,6 +622,10 @@ def install_app(
         wine_env["WINEPREFIX"] = str(prefix_dir)
         wine_env["WINEARCH"] = effective_arch
         wine_env["WINEDEBUG"] = "-all"
+        prev_overrides = wine_env.get("WINEDLLOVERRIDES", "")
+        wine_env["WINEDLLOVERRIDES"] = (
+            f"winemenubuilder.exe=d;{prev_overrides}" if prev_overrides else "winemenubuilder.exe=d"
+        )
 
         def _run_wine_cmd(cmd: List[str], timeout: Optional[int] = None) -> subprocess.CompletedProcess[str]:
             nonlocal effective_arch
@@ -677,7 +682,7 @@ def install_app(
                     rel_exec = installed_exe.relative_to(staging_dir).as_posix()
                     options.startup_wm_class = installed_exe.name
                     log_cb(t("log.wine_found_exe", path=rel_exec))
-                    if not options.icon_bytes and not options.custom_icon_path:
+                    if not options.custom_icon_path:
                         cand_icon = extract_exe_icon(installed_exe)
                         if cand_icon is not None:
                             options.icon_bytes = cand_icon.data

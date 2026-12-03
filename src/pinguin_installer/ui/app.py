@@ -112,6 +112,7 @@ class PinguinWindow(Adw.ApplicationWindow):
 
     def __init__(self, app: Adw.Application, initial_file: Optional[Path] = None) -> None:
         super().__init__(application=app, title=APP_NAME, default_width=880, default_height=760)
+        self.set_icon_name(APP_ID)
         self._toast_overlay = Adw.ToastOverlay()
         self.set_content(self._toast_overlay)
         self._build_contents(initial_file)
@@ -261,6 +262,9 @@ class PinguinInstallerApp(Adw.Application):
         self._window: Optional[PinguinWindow] = None
 
     def do_startup(self) -> None:
+        GLib.set_prgname(APP_ID)
+        if GLib.get_application_name() != APP_NAME:
+            GLib.set_application_name(APP_NAME)
         Adw.Application.do_startup(self)
         self._load_css_and_icons()
 
