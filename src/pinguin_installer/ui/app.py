@@ -15,6 +15,7 @@ from .. import (  # noqa: E402
     APP_ID,
     APP_NAME,
     AUTHOR_NAME,
+    DONATE_URL,
     ISSUES_URL,
     REPO_URL,
     __version__,
@@ -26,7 +27,7 @@ from ..i18n import (  # noqa: E402
     set_language,
     t,
 )
-from .dialogs import BugReportDialog, ComponentsDialog  # noqa: E402
+from .dialogs import BugReportDialog, ComponentsDialog, SupportDialog  # noqa: E402
 from .installed_view import InstalledAppsView  # noqa: E402
 from .wizard import InstallWizardView  # noqa: E402
 
@@ -104,6 +105,18 @@ APP_CSS = """
     padding-left: 8px;
     padding-right: 8px;
 }
+.qr-frame {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 10px;
+}
+.support-subtle {
+    font-size: 0.85em;
+    opacity: 0.72;
+}
+.support-subtle:hover {
+    opacity: 1.0;
+}
 """
 
 
@@ -130,6 +143,7 @@ class PinguinWindow(Adw.ApplicationWindow):
             self,
             on_install_complete=lambda _rec: self._installed_view.refresh(),
             on_toast=self._show_toast,
+            on_open_support=self.open_support,
         )
 
         self._view_stack.add_titled_with_icon(
@@ -214,13 +228,20 @@ class PinguinWindow(Adw.ApplicationWindow):
         menu = Gio.Menu()
         menu.append(t("menu.components"), "app.components")
         menu.append(t("menu.report_bug"), "app.report-bug")
-        menu.append(t("menu.about"), "app.about")
+        support_sec = Gio.Menu()
+        support_sec.append(t("menu.support"), "app.support")
+        support_sec.append(t("menu.about"), "app.about")
+        menu.append_section(None, support_sec)
         menu_btn = Gtk.MenuButton(icon_name="open-menu-symbolic")
         menu_btn.set_menu_model(menu)
         return menu_btn
 
     def open_bug_report(self) -> None:
         dlg = BugReportDialog(self, on_toast=self._show_toast)
+        dlg.present(self)
+
+    def open_support(self) -> None:
+        dlg = SupportDialog(self)
         dlg.present(self)
 
     def open_components(self) -> None:
@@ -279,6 +300,10 @@ class PinguinInstallerApp(Adw.Application):
         comp_action = Gio.SimpleAction.new("components", None)
         comp_action.connect("activate", lambda _a, _p: self._window.open_components() if self._window else None)
         self.add_action(comp_action)
+
+        support_action = Gio.SimpleAction.new("support", None)
+        support_action.connect("activate", lambda _a, _p: self._window.open_support() if self._window else None)
+        self.add_action(support_action)
 
         lang_action = Gio.SimpleAction.new_stateful(
             "set-language",
@@ -340,5 +365,6 @@ class PinguinInstallerApp(Adw.Application):
             website=REPO_URL,
             issue_url=ISSUES_URL,
         )
+        dlg.add_link(t("about.donate_link"), DONATE_URL)
         if self._window is not None:
             dlg.present(self._window)

@@ -14,7 +14,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from .. import ISSUES_URL  # noqa: E402
+from .. import DONATE_URL, ISSUES_URL  # noqa: E402
 from ..detector import VALID_MAIN_CATEGORIES  # noqa: E402
 from ..i18n import t  # noqa: E402
 from ..installer import update_installed_app  # noqa: E402
@@ -511,3 +511,49 @@ class ComponentsDialog(Adw.PreferencesDialog):
         if self._on_toast:
             self._on_toast(t("deps.installed_ok") if ok else t("deps.install_failed", error=msg))
         return False
+
+
+class SupportDialog(Adw.Dialog):
+    """Tasteful Buy Me a Coffee dialog with QR code and direct browser link."""
+
+    def __init__(self, parent_window: Adw.ApplicationWindow) -> None:
+        super().__init__(title=t("support.title"), content_width=380, content_height=450)
+        self._parent = parent_window
+
+        toolbar = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        toolbar.add_top_bar(header)
+
+        scroll = Gtk.ScrolledWindow(vexpand=True, hexpand=True)
+        clamp = Adw.Clamp(maximum_size=340, margin_top=18, margin_bottom=20, margin_start=18, margin_end=18)
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, halign=Gtk.Align.CENTER)
+        clamp.set_child(vbox)
+        scroll.set_child(clamp)
+        toolbar.set_content(scroll)
+        self.set_child(toolbar)
+
+        body_lbl = Gtk.Label(label=t("support.body"), wrap=True, justify=Gtk.Justification.CENTER)
+        body_lbl.add_css_class("dim-label")
+        vbox.append(body_lbl)
+
+        qr_path = Path(__file__).resolve().parents[1] / "assets" / "buymeacoffee_qr.png"
+        if qr_path.is_file():
+            qr_frame = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+            qr_frame.add_css_class("qr-frame")
+            qr_pic = Gtk.Picture.new_for_filename(str(qr_path))
+            qr_pic.set_size_request(180, 180)
+            qr_pic.set_can_shrink(True)
+            qr_pic.set_content_fit(Gtk.ContentFit.CONTAIN)
+            qr_frame.append(qr_pic)
+            vbox.append(qr_frame)
+
+        cap_lbl = Gtk.Label(label=t("support.qr_caption"), wrap=True, justify=Gtk.Justification.CENTER)
+        cap_lbl.add_css_class("caption")
+        cap_lbl.add_css_class("dim-label")
+        vbox.append(cap_lbl)
+
+        open_btn = Gtk.Button(label=t("support.open_btn"), halign=Gtk.Align.CENTER)
+        open_btn.add_css_class("pill")
+        open_btn.add_css_class("suggested-action")
+        open_btn.connect("clicked", lambda _b: _open_uri(self._parent, DONATE_URL))
+        vbox.append(open_btn)

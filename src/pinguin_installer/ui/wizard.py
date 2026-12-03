@@ -75,11 +75,13 @@ class InstallWizardView(Gtk.Box):
         window: Adw.ApplicationWindow,
         on_install_complete: Optional[Callable[[InstalledAppRecord], None]] = None,
         on_toast: Optional[Callable[[str], None]] = None,
+        on_open_support: Optional[Callable[[], None]] = None,
     ) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         self._window = window
         self._on_install_complete = on_install_complete
         self._on_toast = on_toast
+        self._on_open_support = on_open_support
         self._paths = InstallPaths.default()
         self._detected: Optional[DetectedApp] = None
         self._installed_record: Optional[InstalledAppRecord] = None
@@ -222,6 +224,13 @@ class InstallWizardView(Gtk.Box):
         self._recent_group = Adw.PreferencesGroup(title=t("drop.recent_title"))
         root.append(self._recent_group)
         self._recent_rows: List[Gtk.Widget] = []
+
+        if self._on_open_support is not None:
+            drop_support_btn = Gtk.Button(label=t("support.subtle_link"), halign=Gtk.Align.CENTER)
+            drop_support_btn.add_css_class("flat")
+            drop_support_btn.add_css_class("support-subtle")
+            drop_support_btn.connect("clicked", lambda _b: self._on_open_support and self._on_open_support())
+            root.append(drop_support_btn)
 
         self.stack.add_named(scroll, "drop")
 
@@ -964,6 +973,17 @@ class InstallWizardView(Gtk.Box):
         self._done_buttons.append(self._retry_back_btn)
 
         card.append(self._done_buttons)
+
+        self._done_support_btn = Gtk.Button(
+            label=t("support.subtle_link"),
+            halign=Gtk.Align.CENTER,
+            visible=False,
+        )
+        self._done_support_btn.add_css_class("flat")
+        self._done_support_btn.add_css_class("support-subtle")
+        self._done_support_btn.connect("clicked", lambda _b: self._on_open_support and self._on_open_support())
+        card.append(self._done_support_btn)
+
         self.stack.add_named(clamp, "progress")
 
     def _start_installation(self, detected: DetectedApp, options: InstallOptions) -> None:
@@ -975,6 +995,7 @@ class InstallWizardView(Gtk.Box):
         self._prog_step_lbl.set_text(t("progress.step_prepare"))
         self._log_buffer.set_text("")
         self._done_buttons.set_visible(False)
+        self._done_support_btn.set_visible(False)
         self._launch_btn.set_visible(True)
         self._folder_btn.set_visible(True)
         self._retry_back_btn.set_visible(False)
@@ -1018,6 +1039,8 @@ class InstallWizardView(Gtk.Box):
         self._prog_title.set_text(t("progress.title_done", name=record.name))
         self._prog_sub.set_text(t("progress.sub_done", path=record.install_path))
         self._done_buttons.set_visible(True)
+        if self._on_open_support is not None:
+            self._done_support_btn.set_visible(True)
         self._update_step_bar("progress", all_done=True)
         self.refresh_recent_downloads()
         if self._on_install_complete:
@@ -1033,6 +1056,7 @@ class InstallWizardView(Gtk.Box):
         self._folder_btn.set_visible(False)
         self._retry_back_btn.set_visible(True)
         self._done_buttons.set_visible(True)
+        self._done_support_btn.set_visible(False)
         return False
 
     def _on_launch_clicked(self, _btn: Gtk.Button) -> None:

@@ -6,7 +6,7 @@
 
 PinguinInstaller ist ein moderner, benutzerfreundlicher **GTK4 + Libadwaita**-Installationsassistent und App-Manager für Linux. Er verwandelt heruntergeladene Pakete in sauber integrierte Desktop-Apps — komplett ohne `sudo`.
 
-Entwickelt von **Martin Kurka ([DoctorxCH](https://github.com/DoctorxCH/PinguinInstaller))**
+Entwickelt von **Martin Kurka ([DoctorxCH](https://github.com/DoctorxCH/PinguinInstaller))** · [☕ Buy Me a Coffee](https://buymeacoffee.com/doctorxch)
 
 ---
 
@@ -133,6 +133,14 @@ pinguin-installer --version             # Version anzeigen
 
 Über das Brief-Symbol in der Titelleiste (oder im Menü **„Fehler melden / Kontakt“**) öffnet sich ein direktes Kontaktformular mit optionaler Systemdiagnose (OS, Desktop, GTK, Wine, FUSE2):
 - **GitHub Issues:** [https://github.com/DoctorxCH/PinguinInstaller/issues](https://github.com/DoctorxCH/PinguinInstaller/issues)
+
+---
+
+## Projekt unterstützen
+
+PinguinInstaller ist kostenlos und Open Source. Wenn dir die App Zeit spart, kannst du die Entwicklung optional über [buymeacoffee.com/doctorxch](https://buymeacoffee.com/doctorxch) oder per QR-Code unterstützen:
+
+<a href="https://buymeacoffee.com/doctorxch"><img src="src/pinguin_installer/assets/buymeacoffee_qr.png" alt="Buy Me a Coffee QR Code" width="130" /></a>
 
 ---
 

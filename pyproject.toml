@@ -33,9 +33,10 @@ pinguin-installer = "pinguin_installer.__main__:main"
 [project.urls]
 Homepage = "https://github.com/DoctorxCH/PinguinInstaller"
 Issues = "https://github.com/DoctorxCH/PinguinInstaller/issues"
+Donate = "https://buymeacoffee.com/doctorxch"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-pinguin_installer = ["locales/*.json"]
+pinguin_installer = ["locales/*.json", "assets/*.png"]
