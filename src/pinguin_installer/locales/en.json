@@ -195,5 +195,11 @@
   "log.wine_prefix": "Prepared isolated Wine prefix at {path}",
   "log.wine_running_setup": "Running Windows setup in Wine: {path}",
   "log.wine_found_exe": "Detected installed Windows executable: {path}",
-  "log.wine_wrapper": "Created Wine launcher {path}"
+  "log.wine_wrapper": "Created Wine launcher {path}",
+  "about.suite_installer": "🐧 PinguinInstaller – Drag & Drop App Installer",
+  "about.suite_manager": "🐧 PinguinManager – System Monitor & Cleaner",
+  "about.suite_terminal": "🐧 PinguinTerminal – Beginner Terminal & Commands",
+  "about.suite_phone": "🐧 PinguinPhone – Android Mirror & USB Files",
+  "about.suite_shot": "🐧 PinguinShot – Screenshots, Editor & Shortcuts",
+  "about.suite_all": "🐧 All Pinguin Apps by DoctorxCH on GitHub"
 }

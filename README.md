@@ -143,6 +143,18 @@ desktop-file-validate data/io.github.doctorxch.PinguinInstaller.desktop
 appstreamcli validate --no-net data/io.github.doctorxch.PinguinInstaller.metainfo.xml
 ```
 
+## More Pinguin Apps by DoctorxCH
+
+| App | Description | Repository |
+| --- | --- | --- |
+| **PinguinInstaller** | Drag & drop installer for archives, AppImages, `.deb`, and `.exe` | [GitHub](https://github.com/DoctorxCH/PinguinInstaller) |
+| **PinguinManager** | Task Manager, performance graphs, and logical storage analyzer | [GitHub](https://github.com/DoctorxCH/PinguinManager) |
+| **PinguinTerminal** | Beginner-friendly terminal with live explanations and 1-click commands | [GitHub](https://github.com/DoctorxCH/PinguinTerminal) |
+| **PinguinPhone** | Android screen mirroring, control, and USB file transfer | [GitHub](https://github.com/DoctorxCH/PinguinPhone) |
+| **PinguinShot** | Screenshot studio, annotation editor, and system shortcut manager | [GitHub](https://github.com/DoctorxCH/PinguinShot) |
+
+---
+
 ## Support
 
 PinguinInstaller is free and open source. If it saves you time, you can optionally support its development at [buymeacoffee.com/doctorxch](https://buymeacoffee.com/doctorxch) or via the QR code:

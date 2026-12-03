@@ -366,5 +366,15 @@ class PinguinInstallerApp(Adw.Application):
             issue_url=ISSUES_URL,
         )
         dlg.add_link(t("about.donate_link"), DONATE_URL)
+        for name, key, url in (
+            ("PinguinInstaller", "about.suite_installer", "https://github.com/DoctorxCH/PinguinInstaller"),
+            ("PinguinManager", "about.suite_manager", "https://github.com/DoctorxCH/PinguinManager"),
+            ("PinguinTerminal", "about.suite_terminal", "https://github.com/DoctorxCH/PinguinTerminal"),
+            ("PinguinPhone", "about.suite_phone", "https://github.com/DoctorxCH/PinguinPhone"),
+            ("PinguinShot", "about.suite_shot", "https://github.com/DoctorxCH/PinguinShot"),
+        ):
+            if name != APP_NAME:
+                dlg.add_link(t(key), url)
+        dlg.add_link(t("about.suite_all"), "https://github.com/DoctorxCH?tab=repositories")
         if self._window is not None:
             dlg.present(self._window)
