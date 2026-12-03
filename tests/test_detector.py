@@ -315,6 +315,18 @@ class TestDetector(unittest.TestCase):
             self.assertTrue(det2.exe_is_installer)
             self.assertEqual(det2.name, "MyEditor")
 
+            # WiX Burn bootstrapper .exe
+            wix_exe = root / "BundleApp11.exe"
+            wix_exe.write_bytes(make_pe(0x8664, b".wixburn\x00WixBundle"))
+            pe_wix = parse_pe_info(wix_exe)
+            self.assertTrue(pe_wix["is_installer"])
+
+            # Plain PE remains non-installer
+            plain_exe = root / "PlainTool.exe"
+            plain_exe.write_bytes(make_pe(0x8664, b"some_code_payload"))
+            pe_plain = parse_pe_info(plain_exe)
+            self.assertFalse(pe_plain["is_installer"])
+
 
 if __name__ == "__main__":
     unittest.main()

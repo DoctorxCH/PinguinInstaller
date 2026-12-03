@@ -6,6 +6,7 @@ import ast
 import io
 import os
 import posixpath
+import re
 import shutil
 import subprocess
 import tarfile
@@ -13,7 +14,7 @@ import tempfile
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, List, Optional, Set
+from typing import Callable, List, Optional, Set, Tuple
 
 from .detector import (
     UnsafeArchiveError,
@@ -21,6 +22,7 @@ from .detector import (
     extract_exe_icon,
     iter_deb_ar_members,
     open_tar_stream,
+    parse_pe_info,
     slugify_app_id,
     validate_member_path,
 )
@@ -492,6 +494,128 @@ def _snapshot_drive_c_exes(prefix_dir: Path) -> Set[str]:
     return found
 
 
+def _norm_83_token(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def _resolve_windows_path_in_prefix(prefix_dir: Path, win_path: str) -> Optional[Path]:
+    """Resolve a Windows path (including Wine 8.3 short names) inside prefix_dir/drive_c."""
+    drive_c = prefix_dir / "drive_c"
+    if not drive_c.is_dir():
+        return None
+    cleaned = win_path.strip().strip('"')
+    cleaned = re.sub(r"^[A-Za-z]:[\\/]+", "", cleaned)
+    parts = [p for p in re.split(r"[\\/]+", cleaned) if p and p != "."]
+    if not parts:
+        return None
+
+    def _walk(cur: Path, idx: int) -> Optional[Path]:
+        if idx == len(parts):
+            return cur if cur.exists() else None
+        if not cur.is_dir():
+            return None
+        part = parts[idx]
+        part_lower = part.lower()
+        is_last = idx == len(parts) - 1
+
+        try:
+            entries = sorted(cur.iterdir(), key=lambda p: p.name.lower())
+        except OSError:
+            return None
+
+        # 1. Exact case-insensitive match first
+        for entry in entries:
+            if entry.name.lower() == part_lower:
+                if is_last and entry.is_file():
+                    return entry
+                if not is_last and entry.is_dir():
+                    res = _walk(entry, idx + 1)
+                    if res is not None:
+                        return res
+
+        # 2. Wine 8.3 short-name fallback (e.g. PROG~FBU, PDF_~VHK, PXCE~QZ3.EXE)
+        if "~" in part:
+            if "." in part:
+                short_stem, short_ext = part.rsplit(".", 1)
+                short_ext = "." + short_ext.lower()
+            else:
+                short_stem, short_ext = part, ""
+            prefix_tok = _norm_83_token(short_stem.split("~", 1)[0])
+            if prefix_tok:
+                for entry in entries:
+                    if is_last:
+                        if not entry.is_file():
+                            continue
+                        if short_ext and entry.suffix.lower() != short_ext:
+                            continue
+                        if _norm_83_token(entry.stem).startswith(prefix_tok):
+                            return entry
+                    else:
+                        if not entry.is_dir():
+                            continue
+                        if _norm_83_token(entry.name).startswith(prefix_tok):
+                            res = _walk(entry, idx + 1)
+                            if res is not None:
+                                return res
+        return None
+
+    return _walk(drive_c, 0)
+
+
+def _extract_wine_lnk_targets(prefix_dir: Path) -> List[Tuple[str, Path]]:
+    """Extract and resolve target .exe paths referenced by Windows .lnk shortcuts."""
+    drive_c = prefix_dir / "drive_c"
+    if not drive_c.is_dir():
+        return []
+
+    lnk_files: List[Path] = []
+    for p in drive_c.rglob("*"):
+        if p.is_file() and p.suffix.lower() == ".lnk":
+            lnk_files.append(p)
+
+    # Prioritize Start Menu and Desktop shortcuts first
+    lnk_files.sort(
+        key=lambda p: (
+            0 if ("start menu" in p.as_posix().lower() or "/desktop/" in p.as_posix().lower()) else 1,
+            str(p).lower(),
+        )
+    )
+
+    results: List[Tuple[str, Path]] = []
+    exe_re_ascii = re.compile(rb"[A-Za-z]:\\[^\x00\"<>|*?\r\n]{3,240}\.exe", re.IGNORECASE)
+    exe_re_text = re.compile(r"[A-Za-z]:\\[^\x00\"<>|*?\r\n]{3,240}\.exe", re.IGNORECASE)
+
+    for lnk in lnk_files:
+        try:
+            raw = lnk.read_bytes()
+        except OSError:
+            continue
+        raw_paths: List[str] = []
+        for match in exe_re_ascii.findall(raw):
+            cand = match.decode("latin1", errors="ignore")
+            if cand not in raw_paths:
+                raw_paths.append(cand)
+        for off in (0, 1):
+            utf16_text = raw[off:].decode("utf-16-le", errors="ignore")
+            for cand in exe_re_text.findall(utf16_text):
+                if cand not in raw_paths:
+                    raw_paths.append(cand)
+
+        for win_path in raw_paths:
+            resolved = _resolve_windows_path_in_prefix(prefix_dir, win_path)
+            if resolved is not None and resolved.is_file():
+                results.append((lnk.stem, resolved.resolve()))
+                break
+
+    return results
+
+
+def _slug_word_overlap(slug_a: str, slug_b: str) -> int:
+    words_a = {w for w in slug_a.split("-") if len(w) >= 3}
+    words_b = {w for w in slug_b.split("-") if len(w) >= 3}
+    return len(words_a & words_b)
+
+
 def _find_wine_installed_exe(
     prefix_dir: Path,
     before_exes: Set[str],
@@ -503,6 +627,38 @@ def _find_wine_installed_exe(
         return None
 
     skip_prefixes = ("unins", "uninstall", "setup", "update", "crash", "vc_redist", "vcredist", "dxsetup", "redist")
+    skip_tokens = (
+        "unins",
+        "uninstall",
+        "setup",
+        "installer",
+        "updater",
+        "reghelper",
+        "nativemessaginghost",
+        "crash",
+        "vcredist",
+        "vc_redist",
+        "dxsetup",
+        "redist",
+        "processpool",
+        "worker",
+        "host32",
+        "host64",
+        "prninstaller",
+    )
+
+    lnk_bonuses: dict[Path, int] = {}
+    for lnk_stem, resolved_exe in _extract_wine_lnk_targets(prefix_dir):
+        bonus = 120
+        lnk_slug = slugify_app_id(lnk_stem)
+        if preferred_slug and lnk_slug == preferred_slug:
+            bonus += 250
+        elif preferred_slug and _slug_word_overlap(preferred_slug, lnk_slug) > 0:
+            bonus += 100
+        prev = lnk_bonuses.get(resolved_exe, 0)
+        if bonus > prev:
+            lnk_bonuses[resolved_exe] = bonus
+
     candidates: List[tuple[int, Path]] = []
 
     for p in drive_c.rglob("*"):
@@ -510,22 +666,50 @@ def _find_wine_installed_exe(
             continue
         rel = p.relative_to(prefix_dir).as_posix()
         rel_lower = rel.lower()
-        if rel in before_exes or rel_lower.startswith("drive_c/windows/"):
+        if (
+            rel in before_exes
+            or rel_lower.startswith("drive_c/windows/")
+            or rel_lower.startswith("drive_c/programdata/package cache/")
+            or "/appdata/local/temp/" in rel_lower
+        ):
             continue
         stem_lower = p.stem.lower()
         if any(stem_lower.startswith(pref) for pref in skip_prefixes):
             continue
+        if any(tok in stem_lower for tok in skip_tokens):
+            continue
 
         score = 0
-        if "program files" in rel_lower:
+        resolved_p = p.resolve()
+        if resolved_p in lnk_bonuses:
+            score += lnk_bonuses[resolved_p]
+
+        in_prog_files = "program files" in rel_lower
+        in_appdata_local = "appdata/local" in rel_lower
+        if in_prog_files:
             score += 60
-        elif "appdata/local" in rel_lower:
+        elif in_appdata_local:
             score += 40
+
         stem_slug = slugify_app_id(p.stem)
         if preferred_slug and stem_slug == preferred_slug:
             score += 100
         elif preferred_slug and preferred_slug in stem_slug:
             score += 50
+
+        if (in_prog_files or in_appdata_local) and preferred_slug:
+            pe = parse_pe_info(p)
+            for pe_str in (pe.get("product_name", ""), pe.get("description", "")):
+                if not pe_str:
+                    continue
+                pe_slug = slugify_app_id(pe_str)
+                if pe_slug == preferred_slug:
+                    score += 150
+                    break
+                if _slug_word_overlap(preferred_slug, pe_slug) > 0:
+                    score += 70
+                    break
+
         try:
             if p.stat().st_size > 100 * 1024:
                 score += 20
@@ -666,18 +850,20 @@ def install_app(
                 progress_cb(0.25, t("progress.step_wine_installer"))
                 log_cb(t("log.wine_running_setup", path=str(detected.source_path)))
                 _run_wine_cmd([wine_bin, str(detected.source_path)])
+                installed_exe = _find_wine_installed_exe(prefix_dir, before_exes, options.app_id)
                 if wineserver_bin:
                     try:
                         subprocess.run(
                             [wineserver_bin, "-w"],
                             env=wine_env,
                             capture_output=True,
-                            timeout=10,
+                            timeout=5 if installed_exe is not None else 300,
                             check=False,
                         )
                     except subprocess.TimeoutExpired:
                         pass
-                installed_exe = _find_wine_installed_exe(prefix_dir, before_exes, options.app_id)
+                if installed_exe is None:
+                    installed_exe = _find_wine_installed_exe(prefix_dir, before_exes, options.app_id)
                 if installed_exe is not None:
                     rel_exec = installed_exe.relative_to(staging_dir).as_posix()
                     options.startup_wm_class = installed_exe.name
@@ -943,9 +1129,13 @@ def update_installed_app(
     old_install = Path(record.install_path).expanduser().resolve()
     old_exec = Path(record.exec_path).expanduser().resolve() if record.exec_path else old_install
     is_appimage = record.package_kind == PackageKind.APPIMAGE.value
+    is_exe = record.package_kind == PackageKind.EXE.value
 
     new_install = old_install
     new_exec = old_exec
+    effective_wm_class = startup_wm_class
+    extracted_icon_bytes: Optional[bytes] = None
+    extracted_icon_ext: str = "png"
 
     # 1. Handle folder/file relocation if requested
     if new_base_dir is not None and old_install.exists():
@@ -973,7 +1163,32 @@ def update_installed_app(
         if old_install != new_install and old_install in cand_exec.parents:
             cand_exec = new_install / cand_exec.relative_to(old_install)
         if cand_exec.exists():
-            new_exec = cand_exec
+            if is_exe and cand_exec.suffix.lower() == ".exe" and new_install in cand_exec.parents:
+                launcher = new_install / ".pinguin-wine-launch.sh"
+                wine_arch = "win64"
+                old_exe_basename = ""
+                if launcher.is_file():
+                    try:
+                        launcher_text = launcher.read_text(encoding="utf-8", errors="ignore")
+                        m_arch = re.search(r'WINEARCH="(win32|win64)"', launcher_text)
+                        if m_arch:
+                            wine_arch = m_arch.group(1)
+                        m_exe = re.search(r'EXE_PATH="\$APP_ROOT/([^"]+)"', launcher_text)
+                        if m_exe:
+                            old_exe_basename = posixpath.basename(m_exe.group(1))
+                    except OSError:
+                        pass
+                rel_wine_exe = cand_exec.relative_to(new_install).as_posix()
+                new_exec = _write_wine_launcher(new_install, rel_wine_exe, wine_arch, log_cb)
+                if not effective_wm_class or (old_exe_basename and effective_wm_class == old_exe_basename):
+                    effective_wm_class = cand_exec.name
+                if custom_icon_path is None:
+                    cand_icon = extract_exe_icon(cand_exec)
+                    if cand_icon is not None:
+                        extracted_icon_bytes = cand_icon.data
+                        extracted_icon_ext = cand_icon.extension
+            else:
+                new_exec = cand_exec
 
     # 2. Preserve existing AppImage extract-and-run flag if present
     appimage_extract_and_run = False
@@ -984,9 +1199,9 @@ def update_installed_app(
         except OSError:
             pass
 
-    # 3. Replace icons if a new custom icon was picked
+    # 3. Replace icons if a new custom icon was picked or extracted from updated .exe
     icon_files = [p for p in record.icon_files if Path(p).exists()]
-    if custom_icon_path is not None and custom_icon_path.is_file():
+    if (custom_icon_path is not None and custom_icon_path.is_file()) or extracted_icon_bytes is not None:
         for old_icon in record.icon_files:
             p = Path(old_icon)
             if p.exists() or p.is_symlink():
@@ -997,10 +1212,12 @@ def update_installed_app(
             version=record.version,
             comment=clean_name,
             categories=categories or ["Utility"],
-            startup_wm_class=startup_wm_class or clean_name,
+            startup_wm_class=effective_wm_class or clean_name,
             url_protocol="",
             install_base_dir=new_install.parent,
-            custom_icon_path=custom_icon_path,
+            icon_bytes=extracted_icon_bytes or b"",
+            icon_ext=extracted_icon_ext,
+            custom_icon_path=custom_icon_path if (custom_icon_path and custom_icon_path.is_file()) else None,
         )
         icon_files = _install_icons(icon_opts, resolved_paths, log_cb)
 
@@ -1013,7 +1230,7 @@ def update_installed_app(
             version=record.version,
             comment=clean_name,
             categories=categories or ["Utility"],
-            startup_wm_class=startup_wm_class or clean_name,
+            startup_wm_class=effective_wm_class or clean_name,
             url_protocol="",
             install_base_dir=new_install.parent,
             appimage_extract_and_run=appimage_extract_and_run,

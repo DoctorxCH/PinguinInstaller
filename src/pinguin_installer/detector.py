@@ -1529,7 +1529,21 @@ def parse_pe_info(exe_path: Path) -> dict:
     if any(tok in lower_name for tok in ("setup", "install", "installer", "unins", "update")):
         info["is_installer"] = True
 
-    for marker in (b"NullsoftInst", b"Inno Setup", b"Squirrel", b"InstallShield", b"WiX Burn"):
+    for marker in (
+        b"NullsoftInst",
+        b"NSIS Error",
+        b"Inno Setup",
+        b"Squirrel",
+        b"InstallShield",
+        b"WiX Burn",
+        b".wixburn",
+        b"WixBundle",
+        b"BootstrapperApplication",
+        b"Advanced Installer",
+        b"InstallAware",
+        b"Wise Installation",
+        b"7zS.sfx",
+    ):
         if marker in scan_blob:
             info["is_installer"] = True
             break

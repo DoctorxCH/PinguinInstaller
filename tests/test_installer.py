@@ -14,7 +14,12 @@ from pathlib import Path
 from PIL import Image
 
 from pinguin_installer.detector import analyze_package
-from pinguin_installer.installer import install_app, uninstall_app, update_installed_app
+from pinguin_installer.installer import (
+    _find_wine_installed_exe,
+    install_app,
+    uninstall_app,
+    update_installed_app,
+)
 from pinguin_installer.models import InstallOptions, InstallPaths
 from pinguin_installer.registry import Registry
 
@@ -432,6 +437,103 @@ class TestInstallerEndToEnd(unittest.TestCase):
             if validator:
                 res = subprocess.run([validator, updated.desktop_file], capture_output=True, text=True)
                 self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
+    def test_wine_find_installed_exe_via_lnk_and_skip_helpers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            prefix = Path(tmp) / "wineprefix"
+            drive_c = prefix / "drive_c"
+            (drive_c / "Program Files (x86)").mkdir(parents=True)
+            editor_dir = drive_c / "Program Files" / "PDF Editor"
+            printer_dir = drive_c / "Program Files" / "PDF Printer Lite"
+            updater_dir = drive_c / "Program Files" / "Updater"
+            cache_dir = drive_c / "ProgramData" / "Package Cache" / "{D81AE040-1234}"
+            lnk_dir = (
+                drive_c
+                / "users"
+                / "tester"
+                / "AppData"
+                / "Roaming"
+                / "Microsoft"
+                / "Windows"
+                / "Start Menu"
+                / "Programs"
+                / "PDF-XChange"
+            )
+            for d in (editor_dir, printer_dir, updater_dir, cache_dir, lnk_dir):
+                d.mkdir(parents=True, exist_ok=True)
+
+            target_exe = editor_dir / "PXCEditor.exe"
+            target_exe.write_bytes(b"MZ" + b"\x00" * 1024)
+            (printer_dir / "pdfSaverL.exe").write_bytes(b"MZ" + b"\x00" * 2048)
+            (updater_dir / "PXCUpdater.exe").write_bytes(b"MZ" + b"\x00" * 2048)
+            (cache_dir / "PDFXVE11.exe").write_bytes(b"MZ" + b"\x00" * 4096)
+
+            # Simulated Wine 8.3 short path inside Start Menu .lnk
+            (lnk_dir / "PDF-XChange Editor.lnk").write_bytes(
+                b"L\x00\x00\x00dummy" + rb"C:\PROG~FBU\PDF_~VHK\PXCE~QZ3.EXE" + b"\x00"
+            )
+
+            chosen = _find_wine_installed_exe(prefix, set(), "pdf-xchange-editor")
+            self.assertEqual(chosen, target_exe)
+
+    def test_update_installed_app_wine_executable_rewrites_launcher(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = _make_test_paths(root)
+
+            exe_path = root / "CoolApp.exe"
+            pe_payload = bytearray(0x80 + 24)
+            pe_payload[0:2] = b"MZ"
+            pe_payload[60:64] = (0x80).to_bytes(4, "little")
+            pe_payload[0x80 : 0x84] = b"PE\x00\x00"
+            pe_payload[0x84 : 0x86] = (0x8664).to_bytes(2, "little")
+            exe_path.write_bytes(bytes(pe_payload))
+
+            det = analyze_package(exe_path, paths)
+            opts = InstallOptions(
+                name="CoolApp",
+                app_id="coolapp",
+                version="1.0",
+                comment="CoolApp",
+                categories=["Utility"],
+                startup_wm_class="CoolApp.exe",
+                url_protocol="",
+                install_base_dir=paths.applications_dir,
+                icon_bytes=_make_png(128),
+                icon_ext="png",
+                create_desktop=True,
+                install_icons=True,
+                pin_to_dock=False,
+                create_cli_symlink=False,
+                cli_name="",
+                exe_mode="portable",
+                wine_arch="win64",
+            )
+            rec = install_app(det, opts, paths=paths)
+            install_dir = Path(rec.install_path)
+            real_exe = install_dir / "wineprefix" / "drive_c" / "Program Files" / "Cool" / "RealCool.exe"
+            real_exe.parent.mkdir(parents=True, exist_ok=True)
+            real_exe.write_bytes(bytes(pe_payload))
+
+            updated = update_installed_app(
+                record=rec,
+                name="CoolApp",
+                new_exec_path=real_exe,
+                categories=["Office"],
+                startup_wm_class="CoolApp.exe",
+                pin_to_dock=False,
+                create_cli_symlink=False,
+                cli_name="",
+                paths=paths,
+            )
+
+            launcher = install_dir / ".pinguin-wine-launch.sh"
+            self.assertEqual(Path(updated.exec_path), launcher)
+            launcher_text = launcher.read_text(encoding="utf-8")
+            self.assertIn("wineprefix/drive_c/Program Files/Cool/RealCool.exe", launcher_text)
+            self.assertIn('WINEDLLOVERRIDES="winemenubuilder.exe=d', launcher_text)
+            desktop_text = Path(updated.desktop_file).read_text(encoding="utf-8")
+            self.assertIn(".pinguin-wine-launch.sh", desktop_text)
 
 
 if __name__ == "__main__":
