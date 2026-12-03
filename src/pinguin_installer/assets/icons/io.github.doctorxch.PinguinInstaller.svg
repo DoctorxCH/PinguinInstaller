@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c71d8"/>
+      <stop offset="100%" stop-color="#2ec27e"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#33d17a"/>
+      <stop offset="100%" stop-color="#26a269"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded App Tile -->
+  <rect x="10" y="10" width="108" height="108" rx="26" fill="url(#bg)"/>
+  <!-- Penguin Body -->
+  <ellipse cx="64" cy="70" rx="31" ry="36" fill="#1e222a"/>
+  <circle cx="64" cy="43" r="22" fill="#1e222a"/>
+  <!-- Belly -->
+  <ellipse cx="64" cy="75" rx="20" ry="25" fill="#f6f5f4"/>
+  <!-- Eyes -->
+  <circle cx="55" cy="40" r="4.8" fill="#ffffff"/>
+  <circle cx="73" cy="40" r="4.8" fill="#ffffff"/>
+  <circle cx="56" cy="40.5" r="2.3" fill="#1e222a"/>
+  <circle cx="72" cy="40.5" r="2.3" fill="#1e222a"/>
+  <!-- Beak -->
+  <polygon points="57,47 71,47 64,55" fill="#ff7800"/>
+  <!-- Feet -->
+  <ellipse cx="52" cy="103" rx="9" ry="4.5" fill="#ff7800"/>
+  <ellipse cx="76" cy="103" rx="9" ry="4.5" fill="#ff7800"/>
+  <!-- Install Arrow Badge -->
+  <circle cx="96" cy="96" r="20" fill="url(#badge)" stroke="#ffffff" stroke-width="3"/>
+  <path d="M96 86v14m0 0l-6-6m6 6l6-6M88 104h16" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

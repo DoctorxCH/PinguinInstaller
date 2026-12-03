@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c71d8"/>
+      <stop offset="100%" stop-color="#2ec27e"/>
+    </linearGradient>
+    <linearGradient id="phone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3584e4"/>
+      <stop offset="100%" stop-color="#1a5fb4"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded App Tile -->
+  <rect x="10" y="10" width="108" height="108" rx="26" fill="url(#bg)"/>
+  <!-- Penguin Body -->
+  <ellipse cx="56" cy="72" rx="29" ry="34" fill="#1e222a"/>
+  <circle cx="56" cy="46" r="21" fill="#1e222a"/>
+  <!-- Belly -->
+  <ellipse cx="56" cy="77" rx="18" ry="23" fill="#f6f5f4"/>
+  <!-- Eyes -->
+  <circle cx="48" cy="43" r="4.5" fill="#ffffff"/>
+  <circle cx="64" cy="43" r="4.5" fill="#ffffff"/>
+  <circle cx="49" cy="43.5" r="2.2" fill="#1e222a"/>
+  <circle cx="63" cy="43.5" r="2.2" fill="#1e222a"/>
+  <!-- Beak -->
+  <polygon points="50,50 62,50 56,57" fill="#ff7800"/>
+  <!-- Feet -->
+  <ellipse cx="45" cy="103" rx="8.5" ry="4.2" fill="#ff7800"/>
+  <ellipse cx="67" cy="103" rx="8.5" ry="4.2" fill="#ff7800"/>
+  <!-- Smartphone Mirror Badge -->
+  <rect x="78" y="54" width="36" height="58" rx="8" fill="#1e222a" stroke="#ffffff" stroke-width="3"/>
+  <rect x="83" y="61" width="26" height="40" rx="3.5" fill="url(#phone)"/>
+  <!-- Mirror / Sync Arrow on Phone Screen -->
+  <path d="M90 80l6-6 6 6M96 74v14" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="96" cy="106.5" r="2" fill="#99c1f1"/>
+</svg>

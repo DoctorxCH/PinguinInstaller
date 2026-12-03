@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="screenBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="titleBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#273449"/>
+    </linearGradient>
+    <clipPath id="winClip">
+      <rect x="8" y="8" width="112" height="112" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Terminal Window -->
+  <g clip-path="url(#winClip)">
+    <rect x="8" y="8" width="112" height="112" fill="url(#screenBg)"/>
+    <!-- Title Bar -->
+    <rect x="8" y="8" width="112" height="22" fill="url(#titleBar)"/>
+    <line x1="8" y1="30" x2="120" y2="30" stroke="#334155" stroke-width="1.5"/>
+    <!-- Window Control Dots -->
+    <circle cx="24" cy="19" r="3.4" fill="#ff5f56"/>
+    <circle cx="35" cy="19" r="3.4" fill="#ffbd2e"/>
+    <circle cx="46" cy="19" r="3.4" fill="#27c93f"/>
+    <!-- Mini Prompt Label in Titlebar -->
+    <text x="106" y="22.5" text-anchor="end" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" font-weight="700" fill="#94a3b8">&gt;_</text>
+
+    <!-- Subtle Glow Behind Tux -->
+    <ellipse cx="64" cy="74" rx="42" ry="34" fill="#2ec27e" opacity="0.08"/>
+
+    <!-- Terminal Prompt Top-Left -->
+    <text x="18" y="45" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="9.5" font-weight="700" fill="#2ec27e">$</text>
+
+    <!-- ASCII Tux Penguin inside Terminal (exact column coordinates) -->
+    <g font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="10.2" font-weight="700">
+      <!-- Row 0 -->
+      <text x="48.5" y="46" fill="#57e389">.--.</text>
+
+      <!-- Row 1 -->
+      <text x="42.3" y="56.5" fill="#f8fafc">|o_o</text>
+      <text x="73.0" y="56.5" fill="#f8fafc">|</text>
+
+      <!-- Row 2 -->
+      <text x="42.3" y="67" fill="#f8fafc">|</text>
+      <text x="48.5" y="67" fill="#ff8c24">:_/</text>
+      <text x="73.0" y="67" fill="#f8fafc">|</text>
+
+      <!-- Row 3 -->
+      <text x="36.2" y="77.5" fill="#e2e8f0">//</text>
+      <text x="66.9" y="77.5" fill="#e2e8f0">\</text>
+      <text x="79.2" y="77.5" fill="#e2e8f0">\</text>
+
+      <!-- Row 4 -->
+      <text x="30.0" y="88" fill="#e2e8f0">(|</text>
+      <text x="73.0" y="88" fill="#e2e8f0">|</text>
+      <text x="85.3" y="88" fill="#e2e8f0">)</text>
+
+      <!-- Row 5 -->
+      <text x="30.0" y="98.5" fill="#ff8c24">/'\</text>
+      <text x="48.5" y="98.5" fill="#e2e8f0">_</text>
+      <text x="66.9" y="98.5" fill="#e2e8f0">_</text>
+      <text x="73.0" y="98.5" fill="#ff8c24">/`\</text>
+
+      <!-- Row 6 -->
+      <text x="30.0" y="109" fill="#ff8c24">\___)=(___/</text>
+    </g>
+  </g>
+
+  <!-- Crisp Outer Border -->
+  <rect x="8" y="8" width="112" height="112" rx="22" fill="none" stroke="#475569" stroke-width="2.5"/>
+</svg>

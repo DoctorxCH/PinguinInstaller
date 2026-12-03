@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded App Tile (matching PinguinInstaller family) -->
+  <rect x="10" y="10" width="108" height="108" rx="26" fill="url(#bg)"/>
+
+  <!-- Penguin Body & Head -->
+  <ellipse cx="64" cy="71" rx="31" ry="35" fill="#1e222a"/>
+  <circle cx="64" cy="43" r="22" fill="#1e222a"/>
+
+  <!-- Flippers -->
+  <ellipse cx="33" cy="71" rx="7" ry="18" transform="rotate(14 33 71)" fill="#1e222a"/>
+  <ellipse cx="95" cy="71" rx="7" ry="18" transform="rotate(-14 95 71)" fill="#1e222a"/>
+
+  <!-- White Shirt / Belly -->
+  <ellipse cx="64" cy="76" rx="20" ry="25" fill="#f6f5f4"/>
+
+  <!-- Suit Lapels & Shirt Collar -->
+  <polygon points="50,56 64,65 55,67" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+  <polygon points="78,56 64,65 73,67" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+
+  <!-- Manager Tie -->
+  <polygon points="61,61 67,61 66,66 62,66" fill="#dc2626"/>
+  <polygon points="62,66 66,66 68,87 64,93 60,87" fill="#ef4444"/>
+
+  <!-- Eyes -->
+  <circle cx="55" cy="39.5" r="4.8" fill="#ffffff"/>
+  <circle cx="73" cy="39.5" r="4.8" fill="#ffffff"/>
+  <circle cx="56" cy="40" r="2.3" fill="#1e222a"/>
+  <circle cx="72" cy="40" r="2.3" fill="#1e222a"/>
+
+  <!-- Manager Glasses -->
+  <rect x="47.5" y="34" width="14.5" height="11" rx="3" fill="#38bdf8" fill-opacity="0.16" stroke="#f8fafc" stroke-width="2.1"/>
+  <rect x="66" y="34" width="14.5" height="11" rx="3" fill="#38bdf8" fill-opacity="0.16" stroke="#f8fafc" stroke-width="2.1"/>
+  <line x1="62" y1="39" x2="66" y2="39" stroke="#f8fafc" stroke-width="2.1"/>
+  <line x1="42" y1="38" x2="47.5" y2="38.5" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="80.5" y1="38.5" x2="86" y2="38" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Beak -->
+  <polygon points="57,47 71,47 64,55" fill="#ff7800"/>
+
+  <!-- Feet -->
+  <ellipse cx="52" cy="103" rx="9" ry="4.5" fill="#ff7800"/>
+  <ellipse cx="76" cy="103" rx="9" ry="4.5" fill="#ff7800"/>
+
+  <!-- Live Monitor Pulse Badge -->
+  <circle cx="96" cy="96" r="20" fill="url(#badge)" stroke="#ffffff" stroke-width="3"/>
+  <path d="M82 97h6l3.5-8 5 16 4-11 3 3h6.5"
+        stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

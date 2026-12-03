@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgTile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a5fb4"/>
+      <stop offset="55%" stop-color="#3584e4"/>
+      <stop offset="100%" stop-color="#2ec27e"/>
+    </linearGradient>
+    <linearGradient id="camBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d4452"/>
+      <stop offset="100%" stop-color="#222730"/>
+    </linearGradient>
+    <radialGradient id="lensGlow" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#99c1f1"/>
+      <stop offset="45%" stop-color="#1c71d8"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </radialGradient>
+    <linearGradient id="flashGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff8c5"/>
+      <stop offset="55%" stop-color="#f8e45c"/>
+      <stop offset="100%" stop-color="#ff7800"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded App Tile -->
+  <rect x="10" y="10" width="108" height="108" rx="26" fill="url(#bgTile)"/>
+
+  <!-- Viewfinder / Screenshot Crop Brackets -->
+  <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.72">
+    <path d="M22 36 V24 H34"/>
+    <path d="M94 24 H106 V36"/>
+    <path d="M22 92 V104 H34"/>
+    <path d="M94 104 H106 V92"/>
+  </g>
+
+  <!-- Tux Penguin Body & Head -->
+  <ellipse cx="64" cy="76" rx="30" ry="32" fill="#1e222a"/>
+  <circle cx="64" cy="46" r="22" fill="#1e222a"/>
+  <!-- Belly -->
+  <ellipse cx="64" cy="80" rx="19" ry="22" fill="#f6f5f4"/>
+
+  <!-- Cute Penguin Eyes (left eye winking, right eye looking through camera!) -->
+  <circle cx="54" cy="42" r="4.6" fill="#ffffff"/>
+  <circle cx="55" cy="42.5" r="2.2" fill="#1e222a"/>
+  <circle cx="55.8" cy="41.6" r="0.8" fill="#ffffff"/>
+  <path d="M68 42.5 Q73 38.5 78 42.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+
+  <!-- Orange Beak peeking above camera -->
+  <polygon points="58,49 70,49 64,56" fill="#ff7800"/>
+
+  <!-- Penguin Flippers holding the camera -->
+  <ellipse cx="36" cy="74" rx="8" ry="15" transform="rotate(18 36 74)" fill="#1e222a"/>
+  <ellipse cx="92" cy="74" rx="8" ry="15" transform="rotate(-18 92 74)" fill="#1e222a"/>
+
+  <!-- Penguin Feet -->
+  <ellipse cx="52" cy="105" rx="8.5" ry="4.2" fill="#ff7800"/>
+  <ellipse cx="76" cy="105" rx="8.5" ry="4.2" fill="#ff7800"/>
+
+  <!-- Camera Body -->
+  <rect x="37" y="57" width="54" height="33" rx="8" fill="url(#camBody)" stroke="#f6f5f4" stroke-width="2"/>
+  <!-- Camera Top Bump & Red Shutter Button -->
+  <rect x="52" y="52" width="22" height="7" rx="3" fill="#2e3440" stroke="#f6f5f4" stroke-width="1.5"/>
+  <rect x="76" y="53" width="9" height="4.5" rx="2" fill="#e01b24"/>
+  <!-- Camera Flash Window -->
+  <rect x="42" y="62" width="9" height="6" rx="2" fill="#f8e45c"/>
+  <!-- Camera Lens -->
+  <circle cx="66" cy="74" r="12.5" fill="#11161f" stroke="#deddda" stroke-width="2.2"/>
+  <circle cx="66" cy="74" r="9.2" fill="url(#lensGlow)"/>
+  <circle cx="63" cy="70.5" r="2.8" fill="#ffffff" opacity="0.78"/>
+  <circle cx="69.5" cy="77.5" r="1.3" fill="#ffffff" opacity="0.5"/>
+
+  <!-- Funny Bright Camera Flash Starburst ("Knips!") -->
+  <path d="M97 22 L100 31 L109 34 L100 37 L97 46 L94 37 L85 34 L94 31 Z" fill="url(#flashGold)" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>
+  <circle cx="84" cy="25" r="2.2" fill="#fff8c5"/>
+</svg>

@@ -201,5 +201,17 @@
   "about.suite_terminal": "🐧 PinguinTerminal – Einsteiger-Terminal & Befehle",
   "about.suite_phone": "🐧 PinguinPhone – Android-Bildschirm & USB-Dateien",
   "about.suite_shot": "🐧 PinguinShot – Screenshots, Editor & Tastenkürzel",
-  "about.suite_all": "🐧 Alle Pinguin-Apps von DoctorxCH auf GitHub"
+  "about.suite_all": "🐧 Alle Pinguin-Apps von DoctorxCH auf GitHub",
+  "suite.menu": "Weitere Pinguin-Apps",
+  "suite.title": "Pinguin-Apps von DoctorxCH",
+  "suite.subtitle": "Entdecke alle kostenlosen GTK4-Linux-Apps für Fedora & Linux-Desktops.",
+  "suite.current": "Aktuelle App",
+  "suite.open": "Öffnen",
+  "suite.github": "GitHub",
+  "suite.all_github": "Alle auf GitHub ansehen",
+  "suite.desc_installer": "Drag-&-Drop-Installer für Archive, AppImages, .deb & .exe",
+  "suite.desc_manager": "Task-Manager, Leistungsdiagramme & logische Speicheranalyse",
+  "suite.desc_terminal": "Einsteiger-Terminal mit Live-Erklärungen & Befehlen",
+  "suite.desc_phone": "Android-Bildschirmspiegelung, Steuerung & USB-Dateien",
+  "suite.desc_shot": "Screenshot-Studio, Anmerkungs-Editor & Tastenkürzel-Manager"
 }

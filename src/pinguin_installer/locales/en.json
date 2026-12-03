@@ -201,5 +201,17 @@
   "about.suite_terminal": "🐧 PinguinTerminal – Beginner Terminal & Commands",
   "about.suite_phone": "🐧 PinguinPhone – Android Mirror & USB Files",
   "about.suite_shot": "🐧 PinguinShot – Screenshots, Editor & Shortcuts",
-  "about.suite_all": "🐧 All Pinguin Apps by DoctorxCH on GitHub"
+  "about.suite_all": "🐧 All Pinguin Apps by DoctorxCH on GitHub",
+  "suite.menu": "More Pinguin Apps",
+  "suite.title": "Pinguin Apps by DoctorxCH",
+  "suite.subtitle": "Discover all free GTK4 Linux apps built for Fedora & Linux desktops.",
+  "suite.current": "Current App",
+  "suite.open": "Open",
+  "suite.github": "GitHub",
+  "suite.all_github": "Browse All on GitHub",
+  "suite.desc_installer": "Drag & drop installer for archives, AppImages, .deb & .exe",
+  "suite.desc_manager": "Task Manager, performance graphs & logical storage analyzer",
+  "suite.desc_terminal": "Beginner-friendly terminal with live explanations & commands",
+  "suite.desc_phone": "Android screen mirroring, control & USB file transfer",
+  "suite.desc_shot": "Screenshot studio, annotation editor & shortcut manager"
 }
